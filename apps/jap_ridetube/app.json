@@ -287,6 +287,30 @@
       "default": false
     },
     {
+      "key": "cluster",
+      "label": "Also show the video in the instrument cluster / head-up display (parked only, needs cluster-render)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "cluster",
+          "Instrument cluster"
+        ],
+        [
+          "hud",
+          "Head-up display"
+        ],
+        [
+          "both",
+          "Cluster and HUD"
+        ]
+      ]
+    },
+    {
       "key": "members",
       "label": "Show members-only videos",
       "type": "bool",

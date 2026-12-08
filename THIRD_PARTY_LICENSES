@@ -128,3 +128,9 @@ RideTube itself is GPL-3.0-or-later (LICENSE). The parts below come from others.
 
 RideTube is not affiliated with, endorsed by or sponsored by Google LLC or YouTube. YouTube is a trademark of
 Google LLC; the name is used only to say what service the app is a client for.
+
+
+9. native/jap-ridetube-d/cluster_render_client.js - the cluster-render client of
+   github.com/robertnisipeanu/idrive-apps (native/cluster-render/js), unmodified,
+   Copyright (C) 2026 Robert Nisipeanu, Mozilla Public License 2.0
+   (https://mozilla.org/MPL/2.0/). Used by the fork's cluster / HUD view (cluster.js).

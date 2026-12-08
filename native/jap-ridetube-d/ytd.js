@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const cp = require('child_process');
 const readline = require('readline');
 const proxy = require('./proxy.js');
+const { ClusterFeed } = require('./cluster.js');   // (fork) cluster / HUD view
 
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const isVid = (id) => typeof id === 'string' && ID_RE.test(id);   // (String(['x...']) would pass ID_RE, then break path.join)
@@ -32,7 +33,7 @@ const VERSION = '0.5.12';   // component.json's (test_ytd.js checks): sent with 
 const BUILT = '2026-11-29';
 // what `hello` says this build answers for real. The frozen names: health, related, hist (feed hist|liked), ytdlp,
 // remote, proxy, stream, download (library, download, remove, auto_download). A package adds its name here (through the integrator) once its command works
-const CAPS = ['related', 'hist', 'health', 'remote', 'ytdlp', 'download', 'proxy', 'loop', 'comments', 'summary', 'ask'];
+const CAPS = ['related', 'hist', 'health', 'remote', 'ytdlp', 'download', 'proxy', 'loop', 'comments', 'summary', 'ask', 'cluster'];
 const LANG_RE = /^[a-z]{2}$/, REGION_RE = /^[A-Z]{2}$/;   // hello's lang ("ru") and region ("RU")
 // the log relay (send_logs posts <REPORT_URL>/v1/report): the only place reports go. MGU_YT_REPORT_URL or opts.reportUrl override it
 const REPORT_URL = 'https://ridetube-logs.ridetube-relay.workers.dev';
@@ -1411,6 +1412,14 @@ function Daemon(o) {
     this.avc1Only = !!this.opts.h264Only || !!(codec && codec.avc1 === true);
     this.codecRetry = null; // the video last fetched again as H.264 after ytdec's exit 4 (once a video)
     this.videoOn = true;
+    // (fork) the picture in the instrument cluster / HUD through cluster-render: only while ytdec runs with its
+    // picture on, playing or paused, and the app says parked (cluster.js)
+    this.clusterFeed = new ClusterFeed({
+        file: this.opts.videoFile || '/dev/shm/mgu-video-ridetube',
+        client: this.opts.clusterClient, log: (t) => this.log(t),
+        active: () => !!(this.child && this.videoOn && (this.state === 'playing' || this.state === 'paused')),
+        onRows: (rows) => this.emit({ ev: 'cluster', rows: rows }),
+    });
     this.paused = false;
     this.elapsed = 0;
     this.total = 0;
@@ -2028,6 +2037,7 @@ Daemon.prototype.onClient = function (c) {
     c.on('close', () => {
         if (this.client !== c) return;
         this.client = null;
+        this.clusterFeed.configure('off', false);   // (fork) no app, no parked state: nothing in the cluster
         this.log('client gone: stop');
         this.rc.off('the app went away');
         this.stop('idle').catch((e) => this.log('stop: ' + e));
@@ -2056,6 +2066,7 @@ Daemon.prototype.onLine = function (line) {
     case 'seek': return this.seek(m.ms);
     case 'stop': return this.stop('idle');
     case 'video': return this.setVideo(!!m.on);
+    case 'cluster': return this.clusterFeed.configure(m.mode, m.parked === true);   // (fork) cluster / HUD view, parked only
     case 'fill': return this.setFill(!!m.on);
     case 'loop': this.loop = !!m.on; this.log('loop ' + (this.loop ? 'on' : 'off')); return undefined;
     case 'quality': return this.requality(m.quality);
@@ -4018,6 +4029,7 @@ Daemon.prototype.close = async function () {
     [this.spare, this.extracting, this.ytdlpRun].forEach((x) => { if (x) { try { x.child.kill('SIGKILL'); } catch (e) { /* gone */ } } });
     this.spare = this.extracting = this.ytdlpRun = null;
     this.account.close();
+    this.clusterFeed.close();
     const rc = this.rc.close();   // the phone remote off and its rule removed, alongside the audio release (4 s exit)
     await Promise.all([this.stop(null), this.stopDownload()]);   // (a cut download starts again from scratch at the next start)
     await rc;

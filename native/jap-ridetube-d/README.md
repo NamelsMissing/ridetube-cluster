@@ -177,6 +177,7 @@ App → daemon (every `case` of `onLine` in `ytd.js`, no more, no fewer: `test_y
 | `{"cmd":"pause"}` / `{"cmd":"resume"}` | `sendButtonEvent PAUSE/PLAY` + ytdec `pause`/`resume` |
 | `{"cmd":"seek","ms":N}` | absolute; `setTime` + ytdec `seek N` |
 | `{"cmd":"video","on":bool}` | ytdec `video 1/0` (audio unaffected) |
+| `{"cmd":"cluster","mode":"off\|cluster\|hud\|both","parked":bool}` | (fork, cap `cluster`) the picture also in the instrument cluster (cluster-render target `map`) and/or the HUD (`hud`), `cluster.js`. Shown only while `parked` is `true`, ytdec runs with its picture on and the state is `playing` or `paused`; `parked` false, `off` or the app going away drops every layer at once. Needs cluster-render (comes with Waze on Cluster); without it the rows say so |
 | `{"cmd":"loop","on":bool}` | (0.5.5, cap `loop`) the app's Repeat, for this connection (a client replacing another mid-video keeps it for that video until it says `loop` again): at the audio's end the video plays again from 0 instead of `ended` (state stays `playing`, `time` goes back to 0). Nothing is fetched again but a stream's video window from 0: the lookup and the audio stay, and the car's audio connection is made again as a resume does |
 | `{"cmd":"fill","on":bool}` | zoom while playing: ytdec again at the clock with `--fill` or without; the sound plays on; the same mode: nothing |
 | `{"cmd":"quality","quality":q}` | while playing, at another height (as `play`): the video fetched again from where it is (in the first 10 s too), paused if it was; the same height: nothing. A pause, resume, seek, stop or play sent during that restart is applied or cancels it |
@@ -235,6 +236,7 @@ Daemon → app:
 - `{"ev":"extras","id","chapters":[[ms,title]],"segments":[[ms,ms,category]]}`: the playing video's chapters (yt-dlp's)
   and SponsorBlock segments (`sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `music_offtopic`), at the play and
   again when the segments come in.
+- `{"ev":"cluster","rows":[{"name","label","state","text"}]}`: (fork) the cluster / HUD outputs the app asked for, on each change; `state` `ok` (shown), `wait` (not parked, no video yet, the slot held) or `bad` (no cluster-render, no such target on this car, refused), `text` the reason.
 - `{"ev":"skipped","category","ms"}`: a SponsorBlock segment of a `skip` category was skipped (`ms`: its length).
 - `{"ev":"positions","items":[{id,ms,total,done,at,title,channel,duration_s}]}`: where each video played on this car was
   left, newest first (`at`: when, epoch ms; `done`: within 5 % or 5 s of its end), at most 300.

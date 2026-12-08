@@ -1,5 +1,14 @@
 # RideTube
 
+> **Fork (NamelsMissing/ridetube-cluster):** adds a **cluster / HUD view**. Settings → *Also show the video in the
+> instrument cluster / head-up display*: Off (default), Instrument cluster, Head-up display, or both. The
+> picture then also appears in the middle of the instrument cluster (852 x 480 for 16:9, Shorts upright) and/or
+> in the HUD, through [cluster-render](https://github.com/robertnisipeanu/idrive-apps/tree/main/native/cluster-render)
+> (installed with Waze on Cluster). **Parked only**, also with "Video while driving" on: moving, no speed signal,
+> leaving the player, stopping or closing the app removes it at once. The daemon reads the frames ytdec already
+> writes (`native/jap-ridetube-d/cluster.js`); ytdec itself is unchanged. Not run on a car yet.
+> Everything else is upstream [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube).
+
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 RideTube shows in English, French, Dutch, German, Spanish, Italian, Portuguese, Russian, Simplified Chinese or Korean

@@ -832,6 +832,9 @@ mgu.run({
             const shown = ui.isVisible('VIEW') && (!ui.hasFocus || ui.hasFocus('VIEW'));
             const want = mode === 'player' && shown && !noVideo();
             model.setWantVideo(want);
+            // (fork) cluster / HUD: the setting and strictly parked (no speed or a stale one = moving), never the
+            // "Video while driving" lock: the driver's displays show video only while the car stands
+            model.setCluster(settings.get('cluster'), !parked.moving());
             // the file ytdec writes; a new one (ytdec restarted) is named to the renderer again
             let cur = null;
             if (want && (model.state === 'playing' || model.state === 'paused')) {

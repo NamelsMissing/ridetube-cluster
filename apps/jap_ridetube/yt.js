@@ -291,9 +291,17 @@ class Model {
         } else if (m.ev === 'hello') {
             this.caps = Array.isArray(m.caps) ? m.caps.filter((x) => typeof x === 'string') : [];
             this.ev_clock(m);
-            if (this.can('ytdlp')) this.send({ cmd: 'ytdlp', auto: this.ytdlpAuto });   // the setting, once the service says it has it
+            if (this.can('ytdlp')) this.send({ cmd: 'ytdlp', auto: this.ytdlpAuto });
+            this.clusterSent = null; this._cluster();   // (fork) the service learns the setting again   // the setting, once the service says it has it
             if (this.can('proxy')) this.send({ cmd: 'proxy', mode: this.storeProxy ? 'store' : 'off' });
             if (this.can('download')) { this.send({ cmd: 'library' }); this.send({ cmd: 'auto_download', max: this.autoDl }); }
+        } else if (m.ev === 'cluster') {
+            this.cluster = Array.isArray(m.rows) ? m.rows : [];   // (fork) [{name, label, state, text}]
+            // a problem (no cluster-render, no HUD on this car, refused) once as a toast; shown / waiting stay quiet
+            const bad = this.cluster.filter((r) => r && r.state === 'bad').map((r) => r.label + ': ' + r.text).join(' · ');
+            if (bad && bad !== this.clusterBad) this.toast = { text: bad, until: Date.now() + 6000 };
+            this.clusterBad = bad;
+            this._changed();
         } else if (m.ev === 'time') {
             if (typeof m.elapsed === 'number') this.elapsed = m.elapsed;
             if (typeof m.total === 'number') this.total = m.total;
@@ -517,6 +525,17 @@ class Model {
     }
     /** video wanted (player on screen and the car parked): tells the daemon when that changes */
     setWantVideo(on) { this.wantVideo = !!on; this._video(); }
+    /** (fork) cluster / HUD view: the setting and the strict parked state; sent when either changes (cap `cluster`) */
+    setCluster(mode, parked) {
+        const want = (mode === 'cluster' || mode === 'hud' || mode === 'both' ? mode : 'off') + (parked === true ? '+p' : '');
+        if (want === this.clusterWant) return;
+        this.clusterWant = want; this._cluster();
+    }
+    _cluster() {
+        if (!this.connected || !this.can('cluster') || !this.clusterWant || this.clusterSent === this.clusterWant) return;
+        const w = this.clusterWant, parked = /\+p$/.test(w);
+        if (this.send({ cmd: 'cluster', mode: w.replace(/\+p$/, ''), parked: parked })) this.clusterSent = w;
+    }
     _video() {
         if (!this.connected || this.videoOn === this.wantVideo) return;
         if (this.send({ cmd: 'video', on: this.wantVideo })) this.videoOn = this.wantVideo;
