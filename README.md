@@ -8,6 +8,13 @@
 > leaving the player, stopping or closing the app removes it at once. The daemon reads the frames ytdec already
 > writes (`native/jap-ridetube-d/cluster.js`); ytdec itself is unchanged. Not run on a car yet.
 > Everything else is upstream [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube).
+>
+> **Install the fork (no release needed):** in the MGU Store add the source `NamelsMissing/ridetube-cluster` and
+> pick the branch **main**. The Store reads `mgu-repo.json`, builds the app on the car with the car's own oap-sdk
+> and installs the service from `store/jap-ridetube-d` (ytdec and yt-dlp as in upstream 0.5.12). Also add
+> `JustAnotherPU/mgu-apps` (Releases) once: it publishes `jap-node22`, the Node.js 22 the service needs. Remove an
+> upstream RideTube first (same ids; the fork is app 0.7.2 / service 0.5.13). After changing
+> `native/jap-ridetube-d`, run `python3 tools/stage_store.py` (`test/test_store_tree.js` checks the copies).
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 

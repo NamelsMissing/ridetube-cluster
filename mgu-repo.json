@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "jap_ridetube",
+      "kind": "app",
+      "title": "RideTube",
+      "version": "0.7.2",
+      "path": "apps/jap_ridetube",
+      "icon": "icon.png",
+      "requires": {
+        "jap-ridetube-d": "0.5.13",
+        "mgu-render": "0.6.11",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "shared": [
+          "kit",
+          "LICENSE",
+          "THIRD_PARTY_LICENSES"
+        ]
+      }
+    },
+    {
+      "id": "jap-ridetube-d",
+      "kind": "tool",
+      "title": "RideTube service",
+      "version": "0.5.13",
+      "path": "store/jap-ridetube-d",
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "mgu-python": "1.0.2",
+        "jap-node22": "22.23.4",
+        "mgu-render": "0.6.11"
+      },
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7"
+      ]
+    },
+    {
+      "id": "mgu-render-id7-touch",
+      "kind": "tool",
+      "title": "Full-width touch",
+      "version": "1.4.0",
+      "path": "native/mgu-render-id7-touch",
+      "requires": {
+        "mgu-deploy": "0.7.0"
+      },
+      "uninstallable": true,
+      "optional": true,
+      "mguHmi": [
+        "ID7"
+      ]
+    }
+  ]
+}
